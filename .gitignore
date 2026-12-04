@@ -60,3 +60,8 @@ experiments/03-christmas-town/study/sfx_dl/
 
 # 04: вхідні референси користувача — чужі картинки (Pinterest тощо), лише локально (авторські права)
 experiments/04-fantasy-world/refs/input/
+# Unity: похідне від генераторів (Terrain, матеріали, меші) — відновлюється пунктом меню
+experiments/*/unity/[Aa]ssets/[Gg]enerated/
+experiments/*/unity/[Aa]ssets/[Gg]enerated.meta
+# 04: лог пачки текстур Meshy
+experiments/04-fantasy-world/refs/gen/tex/run.log

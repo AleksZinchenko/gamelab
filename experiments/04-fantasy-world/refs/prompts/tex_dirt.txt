@@ -1,0 +1,3 @@
+A seamless tileable ground texture for a stylized game: dry rusty red-orange earth of a plateau seen from directly above, cracked clay, small pebbles, faint rusty metal flakes and a few tufts of dry yellow grass.
+
+Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, large flat color areas, simple soft painterly shading, clean shapes, warm afternoon light. Strictly top-down orthographic view straight down at the ground, flat and evenly lit, no perspective, no horizon, no sky, no shadows of objects, no single focal point: the pattern is uniform across the whole square so it can be tiled as a seamless game terrain texture. No text, no letters, no logos. Full-bleed image, no frame, no border.

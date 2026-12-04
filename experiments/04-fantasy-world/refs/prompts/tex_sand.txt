@@ -1,0 +1,3 @@
+A seamless tileable ground texture for a stylized game: warm light beige beach sand seen from directly above, soft painted ripples, a few tiny shells and pebbles.
+
+Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, large flat color areas, simple soft painterly shading, clean shapes, warm afternoon light. Strictly top-down orthographic view straight down at the ground, flat and evenly lit, no perspective, no horizon, no sky, no shadows of objects, no single focal point: the pattern is uniform across the whole square so it can be tiled as a seamless game terrain texture. No text, no letters, no logos. Full-bleed image, no frame, no border.
