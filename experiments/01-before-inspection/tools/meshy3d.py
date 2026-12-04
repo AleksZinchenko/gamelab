@@ -3,6 +3,7 @@ tools/meshy3d.py — 3D через Meshy API: картинка → 3D-модел
 Проба «3D-персонаж у нашому світі» (2026-10-29). Кожен крок асинхронний: POST дає id задачі, далі чекаємо SUCCEEDED.
 
   python tools/meshy3d.py model IMG.png OUTDIR          # image-to-3D (30 кр: меш + текстура 2K)
+  python tools/meshy3d.py prop IMG.png OUTDIR 8000      # статичний предмет, Smart Topology (15 кр, ~N трикутників)
   python tools/meshy3d.py rig MODEL_TASK_ID OUTDIR [ЗРІСТ_М]  # автоскелет (5 кр), у комплекті хода й біг
   python tools/meshy3d.py anim RIG_TASK_ID OUTDIR 12,34 # анімації з бібліотеки (3 кр за кожну)
   python tools/meshy3d.py lib SEARCH                    # пошук у бібліотеці анімацій (безкоштовно)
@@ -74,6 +75,25 @@ def main():
         fetch(t["model_urls"]["glb"], os.path.join(out, "model.glb"))
         for side, u in (t.get("thumbnail_urls") or {"front": t["thumbnail_url"]}).items():
             fetch(u, os.path.join(out, f"thumb_{side}.png"))
+        json.dump(t, open(os.path.join(out, "model_task.json"), "w"), indent=1)
+    elif cmd == "prop":
+        # Статичний ігровий предмет (дерево, кущ, камінь): Smart Topology (meshy-t2.5) одразу будує сітку з потрібною
+        # кількістю трикутників, як ручна «ігрова» модель — без окремого remesh. 15 кр з текстурою 2K.
+        # Пози нема (це не персонаж); FBX — бо Unity читає його без додаткових пакетів, GLB — для перегляду.
+        img, out, n = a
+        uri = "data:image/png;base64," + base64.b64encode(open(img, "rb").read()).decode()
+        tid = call("POST", "/image-to-3d", {"image_url": uri, "model_type": "smart-topology", "ai_model": "meshy-t2.5",
+                   "target_polycount": int(n), "should_texture": True, "texture_resolution": "2k",
+                   "target_formats": ["glb", "fbx"]})["result"]
+        print("prop task", tid, flush=True)
+        t = wait("image-to-3d", tid)
+        for fmt in ("glb", "fbx"):
+            if t["model_urls"].get(fmt):
+                fetch(t["model_urls"][fmt], os.path.join(out, "model." + fmt))
+        for i, tex in enumerate(t.get("texture_urls") or []):   # текстури окремо — якщо FBX їх не вбудував
+            for kind, u in tex.items():
+                fetch(u, os.path.join(out, f"tex{i}_{kind}.png"))
+        fetch(t["thumbnail_url"], os.path.join(out, "thumb.png"))
         json.dump(t, open(os.path.join(out, "model_task.json"), "w"), indent=1)
     elif cmd == "remesh":
         # спрощення сітки (5 кр): скелет приймає до 320 тис. трикутників, а image-to-3D дає ~900 тис.

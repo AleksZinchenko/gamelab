@@ -1,0 +1,5 @@
+Game asset concept: a stylized round leafy bush, about 1.5 meters tall and 2 meters wide. A dense dome of chunky leaf clumps in fresh green, lighter on top, with a few small white and yellow flowers scattered on it.
+
+Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, clean shapes, large flat color areas, simple soft shading, bright saturated greens, warm afternoon sunlight. Use the reference ONLY for style and colors, not for composition.
+
+This is a 3D modeling reference for a game asset: ONE single object, centered, fully visible from top to bottom with margin around it, three-quarter view, on a plain flat light grey background. No ground, no grass under it, no cast shadow, no other objects, no scenery. No people, no animals, no text, no letters, no logos. No frame, no border.

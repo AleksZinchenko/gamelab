@@ -53,9 +53,13 @@ public static class IslandMarkers
         Block(r, "Вітряк", PrimitiveType.Cylinder, Ground(pl + new Vector2(35f, 30f), 9f), new Vector3(2f, 9f, 2f), rust);
 
         // Велетенське дерево в джунглях: стовбур + крона.
-        Vector2 tree = new Vector2(-195f, 165f);
-        Block(r, "Велетенське дерево — стовбур", PrimitiveType.Cylinder, Ground(tree, 20f), new Vector3(12f, 20f, 12f), wood);
-        Block(r, "Велетенське дерево — крона", PrimitiveType.Sphere, Ground(tree, 46f), new Vector3(70f, 32f, 70f), leaf);
+        // Коли є справжня модель з Meshy (IslandTrees садить її сам) — заглушка не потрібна.
+        Vector2 tree = IslandTrees.GiantTree;
+        if (!System.IO.File.Exists("Assets/Art/Vegetation/giant/giant.fbx"))
+        {
+            Block(r, "Велетенське дерево — стовбур", PrimitiveType.Cylinder, Ground(tree, 20f), new Vector3(12f, 20f, 12f), wood);
+            Block(r, "Велетенське дерево — крона", PrimitiveType.Sphere, Ground(tree, 46f), new Vector3(70f, 32f, 70f), leaf);
+        }
 
         // Віадук через каньйон (схід-захід) з опорами. Висота полотна — по вищому з берегів.
         Vector2 v0 = new Vector2(-170f, -30f), v1 = new Vector2(-70f, -50f);

@@ -35,8 +35,17 @@ public static class IslandGenerator
             GameObject root = new GameObject("Острів");
 
             EditorUtility.DisplayProgressBar("Острів", "Рельєф і фарбування землі…", 0.15f);
-            IslandTerrain.Build(root.transform);
+            Terrain terrain = IslandTerrain.Build(root.transform);
             Lap("рельєф і фарбування", clock);
+
+            // Трава й дерева — поза «пакетом» нижче: їм треба одразу готові префаби (Terrain бере меші з них).
+            EditorUtility.DisplayProgressBar("Острів", "Трава й квіти…", 0.5f);
+            IslandGrass.Build(terrain);
+            Lap("трава", clock);
+
+            EditorUtility.DisplayProgressBar("Острів", "Дерева й кущі…", 0.55f);
+            IslandTrees.Build(terrain);
+            Lap("дерева", clock);
 
             // Далі десятки дрібних асетів (меші хмар, островів, водоспадів, матеріали). Без «пакета»
             // Unity імпортує кожен одразу по запису (~0.3 с штука) — це давало 13 с лише на небо і фон.

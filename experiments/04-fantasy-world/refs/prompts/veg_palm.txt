@@ -1,0 +1,5 @@
+Game asset concept: a stylized coconut palm tree, about 9 meters tall. A gently curved ringed trunk leaning slightly to one side, a crown of 8 long arching feathery fronds in bright green, and a small cluster of coconuts under the fronds.
+
+Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, clean shapes, large flat color areas, simple soft shading, bright saturated greens, warm afternoon sunlight. Use the reference ONLY for style and colors, not for composition.
+
+This is a 3D modeling reference for a game asset: ONE single object, centered, fully visible from top to bottom with margin around it, three-quarter view, on a plain flat light grey background. No ground, no grass under it, no cast shadow, no other objects, no scenery. No people, no animals, no text, no letters, no logos. No frame, no border.

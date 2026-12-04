@@ -1,0 +1,5 @@
+Game asset concept: a huge ancient landmark tree, about 45 meters tall, the oldest tree on the island. A massive thick gnarled trunk with enormous twisting roots spreading wide over the base, thick moss patches on the bark, a few hanging vines, and a gigantic wide crown made of big chunky clumps of rich green leaves.
+
+Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, clean shapes, large flat color areas, simple soft shading, bright saturated greens, warm afternoon sunlight. Use the reference ONLY for style and colors, not for composition.
+
+This is a 3D modeling reference for a game asset: ONE single object, centered, fully visible from top to bottom with margin around it, three-quarter view, on a plain flat light grey background. No ground, no grass under it, no cast shadow, no other objects, no scenery. No people, no animals, no text, no letters, no logos. No frame, no border.
