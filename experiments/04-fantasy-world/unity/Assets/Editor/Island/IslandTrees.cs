@@ -75,13 +75,15 @@ public static class IslandTrees
         foreach (Species sp in All)
         {
             if (sp.Index < 0) continue;
-            // Сітка з кроком Step, у кожній клітинці — точка з випадковим зсувом (не рядами, як у саду).
+            // Сітка з кроком Step лише рахує «скільки спроб»; кожна точка зсувається на ±1.2 кроку — далі за
+            // свою клітинку, тож сусіди перемішуються: де густо, де галявина, і жодних рядів, як у саду.
             for (float z = -IslandShape.Half + sp.Step * 0.5f; z < IslandShape.Half; z += sp.Step)
                 for (float x = -IslandShape.Half + sp.Step * 0.5f; x < IslandShape.Half; x += sp.Step)
                 {
-                    float px = x + ((float)rnd.NextDouble() - 0.5f) * sp.Step * 0.9f;
-                    float pz = z + ((float)rnd.NextDouble() - 0.5f) * sp.Step * 0.9f;
+                    float px = x + ((float)rnd.NextDouble() - 0.5f) * sp.Step * 2.4f;
+                    float pz = z + ((float)rnd.NextDouble() - 0.5f) * sp.Step * 2.4f;
                     float roll = (float)rnd.NextDouble();
+                    if (Mathf.Abs(px) > IslandShape.Half - 1f || Mathf.Abs(pz) > IslandShape.Half - 1f) continue;   // зсув виніс за край Terrain
                     Spot s = Read(px, pz, splat, data);
                     if (s.H < 0.8f || Reserved(px, pz)) continue;
                     if (roll >= sp.Chance(s)) continue;

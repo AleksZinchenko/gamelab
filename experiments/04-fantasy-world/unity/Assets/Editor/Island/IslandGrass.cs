@@ -92,7 +92,9 @@ public static class IslandGrass
             minWidth = min, maxWidth = max, minHeight = min, maxHeight = max,
             noiseSpread = 0.3f,
             alignToGround = 0.6f,                      // на схилі пучок трохи нахиляється за землею
-            positionJitter = 1f,                       // пучки не по сітці, а випадково в межах клітинки
+            // Шкала 0…100 (відсотки): 0 — рівна сітка, 100 — випадково. Було 1 — і трава лягла рядками,
+            // як сіяна пшениця. У природі прямих ліній нема.
+            positionJitter = 100f,
             density = 1f,
         };
     }
