@@ -10,7 +10,10 @@ using UnityEngine;
 public static class IslandTerrain
 {
     private const int HeightRes = 1025;  // 960 м / 1024 ≈ 0.94 м на клітинку
-    private const int SplatRes = 1024;   // ≈ 0.94 м на піксель карти шарів
+    // ≈ 1.9 м на піксель карти шарів. 1024 давало генерацію ~26 с — впритул до ліміту MCP (~30 с),
+    // після якого клієнт сам повторює виклик. Мальованому стилю м'якші переходи шарів не шкодять.
+    private const int SplatRes = 512;
+    private const int K = (HeightRes - 1) / SplatRes;   // скільки клітинок карти висот на піксель карти шарів (2)
 
     /// Шари: назва файлу в Assets/Art/Ground, запасний колір (якщо текстури ще нема), плитка в метрах.
     private struct LayerDef
@@ -158,10 +161,11 @@ public static class IslandTerrain
             for (int xi = 0; xi < SplatRes; xi++)
             {
                 float x = -IslandShape.Half + (xi + 0.5f) * step;
-                float h = hs[zi, xi];
-                // Нахил у градусах — з різниці висот сусідніх клітинок.
-                float gx = (hs[zi, Mathf.Min(SplatRes - 1, xi + 1)] - hs[zi, Mathf.Max(0, xi - 1)]) / (2f * step);
-                float gz = (hs[Mathf.Min(SplatRes - 1, zi + 1), xi] - hs[Mathf.Max(0, zi - 1), xi]) / (2f * step);
+                int hz = zi * K, hx = xi * K;                  // та сама точка на сітці висот
+                float h = hs[hz, hx];
+                // Нахил у градусах — з різниці висот сусідніх пікселів (по K клітинок висот убік).
+                float gx = (hs[hz, Mathf.Min(HeightRes - 1, hx + K)] - hs[hz, Mathf.Max(0, hx - K)]) / (2f * step);
+                float gz = (hs[Mathf.Min(HeightRes - 1, hz + K), hx] - hs[Mathf.Max(0, hz - K), hx]) / (2f * step);
                 float slope = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
 
                 Weights(w, x, z, h, slope);

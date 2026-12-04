@@ -8,13 +8,21 @@ using UnityEngine;
 /// правильних висотах, не вилазила за береги і крізь неї було видно дно на мілині.
 public static class IslandWater
 {
+    /// Де протока доходить до краю урвища і куди тече — звідти починається водоспад у море.
+    public static Vector2 OutletEnd, OutletDir;
+
     public static void Build(Transform parent)
     {
         GameObject root = new GameObject("Вода");
         root.transform.SetParent(parent, false);
+        EnableDepthTexture();
 
         // Море: квадрат 12 × 12 км. Його край ховає туман — горизонт виглядає безкраїм.
-        Material sea = IslandAssets.Transparent("Water-Sea", new Color(0.07f, 0.50f, 0.66f, 0.86f), 0.92f);
+        // Шейдер Fantasy/StylizedWater: колір за глибиною, брижі, іскри, піна біля берега.
+        Material sea = WaterMaterial("Water-Sea",
+            new Color(0.22f, 0.82f, 0.78f, 0.40f),   // мілина: світла бірюза, прозора
+            new Color(0.04f, 0.36f, 0.62f, 0.96f),   // глибина: насичена синява (темніша виглядала сірою)
+            6f, 0.22f);
         GameObject seaGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
         seaGo.name = "Море";
         Object.DestroyImmediate(seaGo.GetComponent<Collider>());   // без колайдера — у воду можна зайти
@@ -24,8 +32,11 @@ public static class IslandWater
         Setup(seaGo, sea);
 
         // Озеро й протока: насичена бірюза, прозоріша за море (мілко, видно пісок).
-        // Гладкість 0.8, а не 0.92: з низької точки дзеркальніша вода засвічувалась сонцем у білу пляму.
-        Material lake = IslandAssets.Transparent("Water-Lake", new Color(0.06f, 0.60f, 0.66f, 0.80f), 0.8f);
+        // Озеро мілке й тепле: перехід до глибини швидший (3 м), брижі дрібніші.
+        Material lake = WaterMaterial("Water-Lake",
+            new Color(0.32f, 0.90f, 0.78f, 0.40f),
+            new Color(0.04f, 0.42f, 0.54f, 0.92f),
+            3f, 0.35f);
         Mesh lakeMesh = IslandAssets.SaveMesh("water-lake", LakeMesh());
         Mesh outletMesh = IslandAssets.SaveMesh("water-outlet", OutletMesh());
         MeshObject(root.transform, "Озеро", lakeMesh, lake);
@@ -75,6 +86,8 @@ public static class IslandWater
                 Vector2 bank = p + side * 12f;
                 if (IslandShape.Height(bank.x, bank.y) < IslandShape.LakeLevel + 0.3f && v.Count > 0)
                     return Ribbon(v, t);
+                OutletEnd = p;      // остання точка, де ще є береги, — тут вода перевалиться через край
+                OutletDir = dir;
                 v.Add(new Vector3(p.x - side.x * half, y, p.y - side.y * half));
                 v.Add(new Vector3(p.x + side.x * half, y, p.y + side.y * half));
             }
@@ -106,6 +119,30 @@ public static class IslandWater
         }
         m.RecalculateBounds();
         return m;
+    }
+
+    private static Material WaterMaterial(string name, Color shallow, Color deep, float depthScale, float waveScale)
+    {
+        Material m = IslandAssets.Material(name, "Fantasy/StylizedWater");
+        m.SetColor("_ShallowColor", shallow);
+        m.SetColor("_DeepColor", deep);
+        m.SetFloat("_DepthScale", depthScale);
+        m.SetFloat("_WaveScale", waveScale);
+        m.SetColor("_SkyColor", new Color(0.80f, 0.88f, 0.96f));   // = колір туману й горизонту
+        return m;
+    }
+
+    /// Шейдеру води потрібна «карта глибини сцени» — у налаштуваннях URP вона за замовчуванням вимкнена.
+    /// Вмикаємо в усіх рівнях якості (PC і Mobile), інакше вода без піни й без переходу мілина→глибина.
+    private static void EnableDepthTexture()
+    {
+        for (int i = 0; i < QualitySettings.names.Length; i++)
+        {
+            var urp = QualitySettings.GetRenderPipelineAssetAt(i) as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (urp == null || urp.supportsCameraDepthTexture) continue;
+            urp.supportsCameraDepthTexture = true;
+            UnityEditor.EditorUtility.SetDirty(urp);
+        }
     }
 
     private static void MeshObject(Transform parent, string name, Mesh mesh, Material mat)

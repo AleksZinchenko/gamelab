@@ -24,6 +24,8 @@ public static class IslandGenerator
         }
 
         System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        laps.Clear();
+        lastLap = 0;
         try
         {
             EditorUtility.DisplayProgressBar("Острів", "Нова сцена…", 0.05f);
@@ -34,27 +36,58 @@ public static class IslandGenerator
 
             EditorUtility.DisplayProgressBar("Острів", "Рельєф і фарбування землі…", 0.15f);
             IslandTerrain.Build(root.transform);
+            Lap("рельєф і фарбування", clock);
 
-            EditorUtility.DisplayProgressBar("Острів", "Вода…", 0.65f);
-            IslandWater.Build(root.transform);
+            // Далі десятки дрібних асетів (меші хмар, островів, водоспадів, матеріали). Без «пакета»
+            // Unity імпортує кожен одразу по запису (~0.3 с штука) — це давало 13 с лише на небо і фон.
+            // StartAssetEditing відкладає імпорт до StopAssetEditing — тоді все імпортується разом.
+            // Рельєф — поза пакетом: йому треба одразу перечитати щойно збережений асет TerrainData.
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                EditorUtility.DisplayProgressBar("Острів", "Вода…", 0.65f);
+                IslandWater.Build(root.transform);
+                IslandWaterfalls.Build(root.transform);   // після води: бере з неї край протоки
+                Lap("вода і водоспади", clock);
 
-            EditorUtility.DisplayProgressBar("Острів", "Небо, туман, далекі острови, хмари…", 0.75f);
-            IslandBackdrop.Build(root.transform);
+                EditorUtility.DisplayProgressBar("Острів", "Небо, туман, далекі острови, хмари…", 0.75f);
+                IslandBackdrop.Build(root.transform);
+                Lap("небо і фон", clock);
 
-            EditorUtility.DisplayProgressBar("Острів", "Позначки зон…", 0.9f);
-            IslandMarkers.Build(root.transform);
+                EditorUtility.DisplayProgressBar("Острів", "Позначки зон…", 0.9f);
+                IslandMarkers.Build(root.transform);
 
-            BuildCamera(root.transform);
+                BuildCamera(root.transform);
+                Lap("позначки і камера", clock);
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();   // тут Unity імпортує все відкладене
+            }
+            Lap("імпорт асетів", clock);
 
             IslandAssets.MarkMaterialsDirty();   // властивості міняли вже після створення асетів — інакше не запишуться
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ScenePath);
+            Lap("збереження", clock);
             WriteReport(clock.Elapsed.TotalSeconds);
         }
         finally
         {
             EditorUtility.ClearProgressBar();
         }
+    }
+
+    // Час етапів для звіту: генерація має вкладатись у ~25 с, інакше MCP-виклик обривається
+    // за таймаутом (~30 с) і клієнт запускає генерацію вдруге. Так видно, який етап гальмує.
+    private static readonly StringBuilder laps = new StringBuilder();
+    private static double lastLap;
+
+    private static void Lap(string stage, System.Diagnostics.Stopwatch clock)
+    {
+        double now = clock.Elapsed.TotalSeconds;
+        laps.AppendLine(string.Format("  {0,-22} {1,5:0.0} с", stage, now - lastLap));
+        lastLap = now;
     }
 
     /// Камера огляду: з моря на півдні, дивиться на острів і вежу.
@@ -78,6 +111,7 @@ public static class IslandGenerator
         StringBuilder sb = new StringBuilder();
         sb.AppendLine("Острів — звіт генерації " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
         sb.AppendLine(string.Format("Час: {0:0.0} с", seconds));
+        sb.Append(laps);
         sb.AppendLine("Висоти (м над морем):");
         Point(sb, "старт гравця", IslandShape.Spawn);
         Point(sb, "вершина з вежею", IslandShape.TowerHill);
@@ -159,6 +193,23 @@ public static class IslandAssets
         m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         m.SetOverrideTag("RenderType", "Transparent");
         m.renderQueue = (int)RenderQueue.Transparent;
+        return m;
+    }
+
+    /// Матеріал для частинок і плям (бризки, піна): URP Particles/Unlit, прозорий, з м'якою текстурою.
+    public static Material ParticleMaterial(string name, Texture2D tex)
+    {
+        Material m = Material(name, "Universal Render Pipeline/Particles/Unlit");
+        m.SetTexture("_BaseMap", tex);
+        m.SetColor("_BaseColor", Color.white);
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 0f);
+        m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWrite", 0f);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.renderQueue = (int)RenderQueue.Transparent + 20;   // поверх води й водоспаду
         return m;
     }
 
