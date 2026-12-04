@@ -16,6 +16,14 @@ export_presets.cfg
 [Oo]bj/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
+# Unity: файли IDE, які Unity генерує сам при відкритті проєкту
+*.csproj
+*.sln
+*.slnx
+# Unity: скріншоти, які пише MCP (manage_camera screenshot), і лог створення проєкту
+experiments/*/unity/[Aa]ssets/[Ss]creenshots/
+experiments/*/unity/[Aa]ssets/[Ss]creenshots.meta
+experiments/*/unity-create.log
 
 # Flutter / Dart
 .dart_tool/
