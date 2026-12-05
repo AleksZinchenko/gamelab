@@ -68,5 +68,8 @@ experiments/04-fantasy-world/refs/gen/tex/run.log
 # сирі 3D з Meshy (71 МБ) і їхні копії в Unity (FBX з вбудованою текстурою ~4 МБ кожен) — важке, не в git
 experiments/04-fantasy-world/refs/gen/veg/3d/
 experiments/04-fantasy-world/refs/gen/veg/run.log
+experiments/04-fantasy-world/refs/gen/hero/3d/
 experiments/04-fantasy-world/unity/[Aa]ssets/[Aa]rt/[Vv]egetation/
 experiments/04-fantasy-world/unity/[Aa]ssets/[Aa]rt/[Vv]egetation.meta
+experiments/04-fantasy-world/unity/[Aa]ssets/[Aa]rt/[Hh]ero/
+experiments/04-fantasy-world/unity/[Aa]ssets/[Aa]rt/[Hh]ero.meta

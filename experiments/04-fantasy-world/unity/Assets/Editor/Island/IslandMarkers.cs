@@ -77,8 +77,7 @@ public static class IslandMarkers
                 Block(r, "Віадук — опора " + i, PrimitiveType.Cube, new Vector3(p.x, bottom + hgt * 0.5f, p.y), new Vector3(5f, hgt, 5f), stone);
         }
 
-        // Точка старту гравця — невеликий стовпчик, щоб знайти її в сцені.
-        Block(r, "Старт гравця", PrimitiveType.Cylinder, Ground(IslandShape.Spawn, 1f), new Vector3(1f, 1f, 1f), rust);
+        // Точку старту тепер позначає сама героїня (IslandHero) — стовпчик прибрано: вона з'являлась усередині нього.
     }
 
     /// Точка на землі (висота з IslandShape) + підйом.

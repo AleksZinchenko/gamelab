@@ -1,4 +1,4 @@
-Game asset concept: a stylized round leafy bush, about 1.5 meters tall and 2 meters wide. A dense dome of chunky leaf clumps in fresh green, lighter on top, with a few small white and yellow flowers scattered on it.
+Game asset concept: a stylized round bush, about 1.5 meters tall and 2 meters wide, built from five or six big rounded clumps of foliage, like the stylized bushes in Studio Ghibli films. Each clump is a soft dome whose outline is made of many small rounded leaf tips (a scalloped, leafy edge), and its surface is painted with simple small leaf shapes in two or three greens. No sharp spikes, no pointed star-shaped leaves, not smooth like plastic. Lighter yellow-green on top, darker blue-green underneath, a few small white and yellow flowers dotted on it.
 
 Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, clean shapes, large flat color areas, simple soft shading, bright saturated greens, warm afternoon sunlight. Use the reference ONLY for style and colors, not for composition.
 

@@ -45,7 +45,7 @@ public static class IslandTrees
         new Species { Name = "palm", Height = 10f, Wind = 0.45f, Trunk = 0.3f, Step = 11f,
             Chance = s => s.Sand > 0.5f && s.H > 1.2f && s.H < 14f && s.Slope < 20f && !InLake(s) ? 0.45f : 0f },
         // Кущі — скрізь, де трава, рідкими купками; у джунглях густіше.
-        new Species { Name = "bush", Height = 1.6f, Wind = 0.08f, Trunk = 0f, Step = 6f,
+        new Species { Name = "bush", Height = 1.4f, Wind = 0.08f, Trunk = 0f, Step = 6f,
             Chance = s => (s.Grass + s.Moss) > 0.5f && s.Slope < 30f && s.Path < 0.1f ? 0.12f + 0.25f * s.Jungle + 0.2f * Mathf.Clamp01((s.Groves - 0.45f) * 3f) : 0f },
         // Папороті — підлісок джунглів.
         new Species { Name = "fern", Height = 1.5f, Wind = 0.12f, Trunk = 0f, Step = 4f,

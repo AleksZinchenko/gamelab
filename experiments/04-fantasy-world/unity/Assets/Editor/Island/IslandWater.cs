@@ -30,6 +30,7 @@ public static class IslandWater
         seaGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // Quad стоїть вертикально — кладемо його
         seaGo.transform.localScale = new Vector3(12000f, 12000f, 1f);
         Setup(seaGo, sea);
+        seaGo.AddComponent<WaterSurface>().Level = 0f;   // для героїні: тут можна плисти (море — всюди)
 
         // Озеро й протока: насичена бірюза, прозоріша за море (мілко, видно пісок).
         // Озеро мілке й тепле: перехід до глибини швидший (3 м), брижі дрібніші.
@@ -39,7 +40,9 @@ public static class IslandWater
             3f, 0.35f);
         Mesh lakeMesh = IslandAssets.SaveMesh("water-lake", LakeMesh());
         Mesh outletMesh = IslandAssets.SaveMesh("water-outlet", OutletMesh());
-        MeshObject(root.transform, "Озеро", lakeMesh, lake);
+        GameObject lakeGo = MeshObject(root.transform, "Озеро", lakeMesh, lake);
+        WaterSurface lw = lakeGo.AddComponent<WaterSurface>();   // овал озера: де героїня пливе
+        lw.Level = IslandShape.LakeLevel; lw.Center = IslandShape.Lake; lw.Radii = IslandShape.LakeRadii * 1.15f;
         MeshObject(root.transform, "Протока", outletMesh, lake);
     }
 
@@ -145,12 +148,13 @@ public static class IslandWater
         }
     }
 
-    private static void MeshObject(Transform parent, string name, Mesh mesh, Material mat)
+    private static GameObject MeshObject(Transform parent, string name, Mesh mesh, Material mat)
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(parent, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         Setup(go, mat);
+        return go;
     }
 
     private static void Setup(GameObject go, Material mat)

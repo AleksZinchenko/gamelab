@@ -9,7 +9,7 @@ tools/meshy3d.py — 3D через Meshy API: картинка → 3D-модел
   python tools/meshy3d.py lib SEARCH                    # пошук у бібліотеці анімацій (безкоштовно)
 Ключ MESHY_API_KEY — з gamelab/.env (шукаємо вгору від поточної папки).
 """
-import base64, json, os, sys, time, urllib.request
+import base64, json, os, socket, sys, time, urllib.request
 
 API = "https://api.meshy.ai/openapi/v1"
 
@@ -56,6 +56,7 @@ def wait(kind, tid):
 def fetch(url, out):
     # посилання Meshy тимчасові (expires_at) — одразу качаємо файли до себе
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    socket.setdefaulttimeout(120)   # без тайм-ауту завантаження інколи зависає назавжди (2 з 4 рухів, 2026-12-05)
     urllib.request.urlretrieve(url, out)
     print("  ->", out)
 
@@ -111,9 +112,15 @@ def main():
         t = wait("rigging", tid)
         r = t["result"]
         fetch(r["rigged_character_glb_url"], os.path.join(out, "rigged.glb"))
+        if r.get("rigged_character_fbx_url"):   # FBX — для Unity (GLB він без пакета не читає)
+            fetch(r["rigged_character_fbx_url"], os.path.join(out, "rigged.fbx"))
         for name, v in (r.get("basic_animations") or {}).items():   # хода й біг, що йдуть у комплекті
-            if isinstance(v, str) and v.endswith(".glb") or "glb_url" in name and "armature" not in name:
+            if not isinstance(v, str) or "armature" in name:
+                continue
+            if "glb_url" in name or v.endswith(".glb"):
                 fetch(v, os.path.join(out, f"{name}.glb"))
+            elif "fbx_url" in name:
+                fetch(v, os.path.join(out, f"{name}.fbx"))
         json.dump(t, open(os.path.join(out, "rig_task.json"), "w"), indent=1)
     elif cmd == "anim":
         rid, out, ids = a
@@ -121,6 +128,8 @@ def main():
         print("anim task", tid, flush=True)
         t = wait("animations", tid)
         fetch(t["result"]["animation_glb_url"], os.path.join(out, f"anim_{ids.replace(',', '_')}.glb"))
+        if t["result"].get("animation_fbx_url"):   # FBX — для Unity
+            fetch(t["result"]["animation_fbx_url"], os.path.join(out, f"anim_{ids.replace(',', '_')}.fbx"))
         json.dump(t, open(os.path.join(out, f"anim_{ids.replace(',', '_')}.json"), "w"), indent=1)
     elif cmd == "lib":
         # «lib слово» — пошук за назвою; «lib cat:WalkAndRun» — уся категорія. Друкуємо: id | назва | підкатегорія | прев'ю

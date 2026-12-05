@@ -47,6 +47,11 @@ public static class IslandGenerator
             IslandTrees.Build(terrain);
             Lap("дерева", clock);
 
+            // Героїня — теж поза пакетом: аніматор і матеріал мають бути готовими одразу.
+            EditorUtility.DisplayProgressBar("Острів", "Героїня…", 0.6f);
+            IslandHero.Build(root.transform, terrain);
+            Lap("героїня", clock);
+
             // Далі десятки дрібних асетів (меші хмар, островів, водоспадів, матеріали). Без «пакета»
             // Unity імпортує кожен одразу по запису (~0.3 с штука) — це давало 13 с лише на небо і фон.
             // StartAssetEditing відкладає імпорт до StopAssetEditing — тоді все імпортується разом.
@@ -100,10 +105,11 @@ public static class IslandGenerator
     }
 
     /// Камера огляду: з моря на півдні, дивиться на острів і вежу.
+    /// Вимкнена: у грі головна — «Камера героя». Цю вмикаємо руками, щоб глянути на острів здалеку.
     private static void BuildCamera(Transform parent)
     {
         GameObject go = new GameObject("Камера огляду");
-        go.tag = "MainCamera";
+        go.SetActive(false);
         go.transform.SetParent(parent, false);
         go.transform.position = new Vector3(40f, 140f, -560f);
         go.transform.LookAt(new Vector3(0f, 30f, 60f));
@@ -111,7 +117,6 @@ public static class IslandGenerator
         cam.nearClipPlane = 0.5f;
         cam.farClipPlane = 6000f;   // далекі острови до 3 км + хмари — щоб не обрізались
         cam.fieldOfView = 50f;
-        go.AddComponent<AudioListener>();
     }
 
     /// Звіт у файл (консоль MCP обрізає довгі повідомлення): висоти ключових точок, туман, час.

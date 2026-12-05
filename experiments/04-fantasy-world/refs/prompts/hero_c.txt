@@ -1,0 +1,5 @@
+Game character concept for a stylized open-world exploration game about a lush overgrown island long after people left: a young wanderer about 18 years old, short silver-white hair, warm brown skin, a teal sleeveless tunic with a wide belt and small pouches, dark slim trousers, wrapped forearm guards, light sandal-boots, a short wooden climbing pick hooked on the belt.
+
+Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, clean readable shapes, large flat color areas, simple soft cel shading, warm afternoon sunlight. Use the reference ONLY for style and colors, not for composition.
+
+This is a 3D modeling and rigging reference for a game character: ONE single character, full body from head to feet with margin around, front view, standing straight in an A-pose (arms straight down and slightly away from the body, palms facing the legs, legs slightly apart), neutral face. Clothes close to the body, no cape, no loose scarf, no long hair below the shoulders, nothing in the hands. Plain flat light grey background, no ground, no shadow, no other objects. No text, no letters, no logos. No frame, no border.
