@@ -20,14 +20,16 @@ public static class IslandGrass
         Material mat = IslandAssets.Material("Grass", "Fantasy/Grass");
         mat.enableInstancing = true;
 
-        // Прототипи: густа трава, висока трава, білі й жовті квіти. Колір пелюсток — у вершинах меша.
-        data.detailPrototypes = new[]
+        // Прототипи: густа трава, висока трава, квіти п'яти кольорів, очерет. Колір пелюсток — у вершинах меша.
+        List<DetailPrototype> protos = new List<DetailPrototype>
         {
             Prototype(IslandAssets.SaveMesh("grass-clump", Clump(9, 0.35f, 0.65f, 0.35f, 1, Color.clear)), mat, 0.8f, 1.2f),
             Prototype(IslandAssets.SaveMesh("grass-tall", Clump(7, 0.7f, 1.1f, 0.3f, 2, Color.clear)), mat, 0.8f, 1.3f),
-            Prototype(IslandAssets.SaveMesh("flowers-white", Clump(5, 0.3f, 0.5f, 0.3f, 3, new Color(0.97f, 0.96f, 0.90f, 1f))), mat, 0.9f, 1.2f),
-            Prototype(IslandAssets.SaveMesh("flowers-yellow", Clump(5, 0.3f, 0.5f, 0.3f, 4, new Color(1.00f, 0.82f, 0.25f, 1f))), mat, 0.9f, 1.2f),
         };
+        for (int i = 0; i < Petals.Length; i++)
+            protos.Add(Prototype(IslandAssets.SaveMesh("flowers-" + i, Clump(6, 0.5f, 0.8f, 0.3f, 3 + i, Petals[i])), mat, 0.9f, 1.25f));
+        protos.Add(Prototype(IslandAssets.SaveMesh("reeds", Reeds(9)), mat, 0.85f, 1.25f));
+        data.detailPrototypes = protos.ToArray();
         data.SetDetailResolution(DetailRes, 32);
         data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);   // число в клітинці = скільки пучків
 
@@ -35,7 +37,9 @@ public static class IslandGrass
         float[,,] splat = data.GetAlphamaps(0, 0, data.alphamapWidth, data.alphamapHeight);
         int k = DetailRes / data.alphamapWidth;
         int[,] grass = new int[DetailRes, DetailRes], tall = new int[DetailRes, DetailRes];
-        int[,] white = new int[DetailRes, DetailRes], yellow = new int[DetailRes, DetailRes];
+        int[][,] flowers = new int[Petals.Length][,];
+        for (int i = 0; i < flowers.Length; i++) flowers[i] = new int[DetailRes, DetailRes];
+        int[,] reeds = new int[DetailRes, DetailRes];
         float cell = data.size.x / DetailRes;
         System.Random rnd = new System.Random(7);
 
@@ -43,10 +47,18 @@ public static class IslandGrass
             for (int x = 0; x < DetailRes; x++)
             {
                 int sz = Mathf.Min(z / k, data.alphamapHeight - 1), sx = Mathf.Min(x / k, data.alphamapWidth - 1);
+                float wx = -IslandShape.Half + (x + 0.5f) * cell, wz = -IslandShape.Half + (z + 0.5f) * cell;
+                // Очерет — смугою вздовж берега озера: від мілини (по коліно) до ~1 м над водою.
+                if (NearLake(wx, wz))
+                {
+                    float h = data.GetInterpolatedHeight((x + 0.5f) / DetailRes, (z + 0.5f) / DetailRes) + IslandShape.MinY;
+                    float band = h - IslandShape.LakeLevel;
+                    if (band > -0.7f && band < 1.0f && Mathf.PerlinNoise(wx * 0.08f + 3f, wz * 0.08f) > 0.38f && rnd.NextDouble() < 0.55)
+                        reeds[z, x] = 1 + (rnd.NextDouble() < 0.4 ? 1 : 0);
+                }
                 // Скільки тут «трав'яної» фарби: лука — повністю, мох джунглів — наполовину (там будуть папороті).
                 float w = splat[sz, sx, LGrass] + splat[sz, sx, LGrass2] + splat[sz, sx, LMoss] * 0.5f;
                 if (w < 0.35f) continue;
-                float wx = -IslandShape.Half + (x + 0.5f) * cell, wz = -IslandShape.Half + (z + 0.5f) * cell;
 
                 // Густота гуляє плямами: суцільний «килим» виглядає штучно, а так — галявини й зарості.
                 float dens = Mathf.PerlinNoise(wx * 0.045f + 11f, wz * 0.045f + 3f);
@@ -55,22 +67,77 @@ public static class IslandGrass
                 // Висока трава — лише в найгустіших плямах.
                 if (dens > 0.62f && r < (dens - 0.62f) * 4f) tall[z, x] = 1;
 
-                // Квіти — рідкими куртинами (окремий шум, щоб не збігались з густою травою).
+                // Квіти — куртинами (окремий шум, щоб не збігались з густою травою). Колір куртини — з ще одного,
+                // дуже плавного шуму: сусідні куртини часто одного кольору, а через сотню метрів — інша барва.
+                // Було 1 % клітинок — квіти тонули в траві. Тепер поріг нижчий, а в серці куртини квітка
+                // майже в кожній клітинці, і трава там рідша (на справжній луці квіти теж витісняють траву).
                 float fl = Mathf.PerlinNoise(wx * 0.06f + 40f, wz * 0.06f - 7f);
-                if (fl > 0.66f && r < (fl - 0.66f) * 1.6f * w)
+                float fr = (float)rnd.NextDouble();
+                if (fl > 0.5f && fr < (fl - 0.5f) * 3.5f * w)
                 {
-                    if (Mathf.PerlinNoise(wx * 0.02f, wz * 0.02f) > 0.5f) white[z, x] = 1; else yellow[z, x] = 1;
+                    grass[z, x] = Mathf.Max(1, grass[z, x] - 2);
+                    float hue = Mathf.PerlinNoise(wx * 0.015f + 7f, wz * 0.015f + 1f) * 1.6f - 0.3f + (float)rnd.NextDouble() * 0.25f;
+                    flowers[Mathf.Clamp((int)(hue * Petals.Length), 0, Petals.Length - 1)][z, x] = fl > 0.62f ? 2 : 1;
                 }
             }
 
         data.SetDetailLayer(0, 0, 0, grass);
         data.SetDetailLayer(0, 0, 1, tall);
-        data.SetDetailLayer(0, 0, 2, white);
-        data.SetDetailLayer(0, 0, 3, yellow);
+        for (int i = 0; i < flowers.Length; i++) data.SetDetailLayer(0, 0, 2 + i, flowers[i]);
+        data.SetDetailLayer(0, 0, 2 + flowers.Length, reeds);
 
         terrain.detailObjectDistance = RenderDistance;
         terrain.detailObjectDensity = 1f;
         EditorUtility.SetDirty(data);
+    }
+
+    // Кольори пелюсток: білі, жовті, фіолетові, рожеві, блакитні.
+    private static readonly Color[] Petals =
+    {
+        new Color(0.97f, 0.96f, 0.90f, 1f), new Color(1.00f, 0.82f, 0.25f, 1f), new Color(0.66f, 0.45f, 0.95f, 1f),
+        new Color(1.00f, 0.55f, 0.74f, 1f), new Color(0.48f, 0.68f, 1.00f, 1f),
+    };
+
+    /// Швидка перевірка «біля озера»: спершу грубий прямокутник (дешево), потім справжній еліпс з нерівним краєм.
+    private static bool NearLake(float x, float z)
+    {
+        Vector2 d = new Vector2(x, z) - IslandShape.Lake;
+        if (Mathf.Abs(d.x) > IslandShape.LakeRadii.x * 1.35f || Mathf.Abs(d.y) > IslandShape.LakeRadii.y * 1.35f) return false;
+        float q = IslandShape.LakeQ(x, z);
+        return q > 0.8f && q < 1.3f;
+    }
+
+    /// Очерет: пучок довгих вузьких листків (1.2–1.8 м) і кілька стебел з коричневими «качанами» рогозу.
+    private static Mesh Reeds(int seed)
+    {
+        Mesh m = Clump(8, 1.1f, 1.7f, 0.25f, seed, Color.clear);
+        List<Vector3> v = new List<Vector3>(m.vertices);
+        List<Vector2> uv = new List<Vector2>(m.uv);
+        List<Color> col = new List<Color>(m.colors);
+        List<int> t = new List<int>(m.triangles);
+        System.Random rnd = new System.Random(seed * 7);
+        Color head = new Color(0.28f, 0.15f, 0.07f, 1f);   // колір «качана» — через канал пелюсток шейдера
+        for (int i = 0; i < 2; i++)
+        {
+            float a = (float)rnd.NextDouble() * Mathf.PI * 2f;
+            Vector3 top = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.15f + Vector3.up * Mathf.Lerp(1.3f, 1.8f, (float)rnd.NextDouble());
+            // «Качан» — дві схрещені смужки 18 × 4 см (з будь-якого боку видно об'єм).
+            for (int q = 0; q < 2; q++)
+            {
+                Vector3 side = (q == 0 ? Vector3.right : Vector3.forward) * 0.02f;
+                int s = v.Count;
+                v.Add(top - side); v.Add(top + side); v.Add(top - side + Vector3.up * 0.18f); v.Add(top + side + Vector3.up * 0.18f);
+                for (int j = 0; j < 4; j++) { uv.Add(new Vector2(0.5f, 1f)); col.Add(head); }
+                t.Add(s); t.Add(s + 2); t.Add(s + 1); t.Add(s + 1); t.Add(s + 2); t.Add(s + 3);
+            }
+        }
+        Mesh r = new Mesh { name = "Reeds" };
+        r.SetVertices(v); r.SetUVs(0, uv); r.SetColors(col); r.SetTriangles(t, 0);
+        Vector3[] n = new Vector3[v.Count];
+        for (int i = 0; i < n.Length; i++) n[i] = Vector3.up;
+        r.normals = n;
+        r.RecalculateBounds();
+        return r;
     }
 
     private static DetailPrototype Prototype(Mesh mesh, Material mat, float min, float max)
@@ -148,7 +215,7 @@ public static class IslandGrass
                 for (int p = 0; p < petals; p++)
                 {
                     float a = p / (float)petals * Mathf.PI * 2f;
-                    float r = p % 2 == 0 ? 0.09f : 0.035f;                          // через одну — кінчик і западина
+                    float r = p % 2 == 0 ? 0.11f : 0.045f;                          // через одну — кінчик і западина
                     v.Add(top + new Vector3(Mathf.Cos(a) * r, 0.01f, Mathf.Sin(a) * r));
                     uv.Add(new Vector2(0.5f, 1f)); col.Add(petal);
                 }

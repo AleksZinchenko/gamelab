@@ -44,6 +44,7 @@ public static class IslandGenerator
             Lap("трава", clock);
 
             EditorUtility.DisplayProgressBar("Острів", "Дерева й кущі…", 0.55f);
+            IslandTrees.PrepareModels();   // нові моделі Meshy — налаштувати імпорт до «пакета» (там переімпорт не працює)
             IslandTrees.Build(terrain);
             Lap("дерева", clock);
 
@@ -63,6 +64,14 @@ public static class IslandGenerator
                 IslandWater.Build(root.transform);
                 IslandWaterfalls.Build(root.transform);   // після води: бере з неї край протоки
                 Lap("вода і водоспади", clock);
+
+                IslandVines.Build(root.transform, terrain);   // після дерев: ліани чіпляються до дерев джунглів
+                Lap("ліани", clock);
+
+                EditorUtility.DisplayProgressBar("Острів", "Каміння, колоди, живність…", 0.7f);
+                IslandProps.Build(root.transform, terrain);
+                IslandLife.Build(root.transform);
+                Lap("каміння і живність", clock);
 
                 EditorUtility.DisplayProgressBar("Острів", "Небо, туман, далекі острови, хмари…", 0.75f);
                 IslandBackdrop.Build(root.transform);

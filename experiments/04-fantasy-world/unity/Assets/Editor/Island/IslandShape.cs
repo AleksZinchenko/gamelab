@@ -76,6 +76,9 @@ public static class IslandShape
         float land = 14f + 4f * Fbm(x / 120f, z / 120f, 3) + 10f * Smooth((z + 50f) / 250f);
         // На пляжі суша сходить майже до води.
         land = Mathf.Lerp(land, 1.2f, beach * Smooth((s - 0.72f) / 0.25f));
+        // Горбики й насипи на луках: де дрібний шум «вистрибує» над порогом — округлий горб 0.5–2 м.
+        // Великий шум вирішує, де луки горбисті, а де рівні: так горби купчаться, а не вкривають усе рівномірно.
+        land += Hillocks(x, z) * (1f - beach);
 
         // 3. Зони.
         land = AddCanyonRims(land, x, z);
@@ -98,6 +101,14 @@ public static class IslandShape
     }
 
     // ── зони окремо ─────────────────────────────────────────────────────────
+
+    private static float Hillocks(float x, float z)
+    {
+        float n = Mathf.PerlinNoise(x / 13f + 71.3f, z / 13f + 12.9f);      // дрібні «пухирі» ~10–15 м
+        float bump = Mathf.Max(0f, n - 0.6f) / 0.4f;                         // лише верхівки шуму → окремі горби
+        float where = Smooth((Mathf.PerlinNoise(x / 90f + 3.1f, z / 90f + 8.4f) - 0.35f) / 0.3f);   // горбисті ділянки
+        return 2.2f * bump * bump * (3f - 2f * bump) * where;                // плавний профіль горба (smoothstep)
+    }
 
     private static float AddTowerHill(float h, float x, float z)
     {

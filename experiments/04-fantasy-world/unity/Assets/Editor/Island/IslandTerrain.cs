@@ -93,9 +93,13 @@ public static class IslandTerrain
     {
         float[,] m = new float[HeightRes, HeightRes];
         float step = size / (HeightRes - 1);
-        for (int zi = 0; zi < HeightRes; zi++)
+        // Мільйон точок — рахуємо рядки паралельно на всіх ядрах процесора: кожен рядок пише лише свої клітинки,
+        // тож потоки одне одному не заважають. Було ~6 с в один потік — стало в рази менше.
+        System.Threading.Tasks.Parallel.For(0, HeightRes, zi =>
+        {
             for (int xi = 0; xi < HeightRes; xi++)
                 m[zi, xi] = IslandShape.Height(-IslandShape.Half + xi * step, -IslandShape.Half + zi * step);
+        });
         return m;
     }
 
@@ -150,13 +154,14 @@ public static class IslandTerrain
         int n = Layers.Length;
         float step = size / SplatRes;
         float[,,] map = new float[SplatRes, SplatRes, n];
-        float[] w = new float[n];
 
         // hs — уже пораховані висоти рельєфу (1025 × 1025). Карта шарів 1024 × 1024, тож беремо
         // сусідню клітинку: зсув на пів клітинки (~0.5 м) для фарбування непомітний, а час — удвічі менший.
 
-        for (int zi = 0; zi < SplatRes; zi++)
+        // Теж паралельно по рядках; у кожного рядка свій масив ваг w (спільний потоки б перетирали).
+        System.Threading.Tasks.Parallel.For(0, SplatRes, zi =>
         {
+            float[] w = new float[n];
             float z = -IslandShape.Half + (zi + 0.5f) * step;
             for (int xi = 0; xi < SplatRes; xi++)
             {
@@ -176,7 +181,7 @@ public static class IslandTerrain
                 if (sum < 0.0001f) { w[0] = 1f; sum = 1f; }
                 for (int i = 0; i < n; i++) map[zi, xi, i] = w[i] / sum;
             }
-        }
+        });
         return map;
     }
 

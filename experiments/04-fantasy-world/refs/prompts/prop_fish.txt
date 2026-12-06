@@ -1,0 +1,5 @@
+Game asset concept: a stylized small orange and white fish like a carp, about 40 centimeters long, body perfectly straight and not bent, fins spread, seen from the side at three-quarter view. Simple clean shapes, smooth painted scales.
+
+Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, clean shapes, large flat color areas, simple soft shading, bright saturated colors, warm afternoon sunlight. Use the reference ONLY for style and colors, not for composition.
+
+This is a 3D modeling reference for a game asset: ONE single object, centered, fully visible with margin around it, three-quarter view, on a plain flat light grey background. No ground, no grass under it, no cast shadow, no other objects, no scenery. No people, no text, no letters, no logos. No frame, no border.

@@ -1,0 +1,5 @@
+Game asset concept: a fallen old tree log lying on its side, about 4 meters long and 0.6 meters thick, brown bark with big patches of green moss, a few small orange mushrooms on it, broken ends showing light wood. Simple chunky shapes.
+
+Art style: match the FIRST reference image exactly: the same stylized hand-painted anime look, clean shapes, large flat color areas, simple soft shading, bright saturated colors, warm afternoon sunlight. Use the reference ONLY for style and colors, not for composition.
+
+This is a 3D modeling reference for a game asset: ONE single object, centered, fully visible with margin around it, three-quarter view, on a plain flat light grey background. No ground, no grass under it, no cast shadow, no other objects, no scenery. No people, no text, no letters, no logos. No frame, no border.
