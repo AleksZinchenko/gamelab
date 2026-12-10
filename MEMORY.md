@@ -189,6 +189,8 @@
   натиснути — `SendMessage(BM_CLICK)`. 2026-12-05: «Opening file failed … Library/BuildSettings.asset: Insufficient system
   resources» — Windows забракло пам'яті (зайнято 34 з 36.7 ГБ разом з пагінг-файлом: Android Studio, Rider, Opera,
   Telegram, Notion + 3 процеси Unity). «Try Again» допоміг. Перед довгою сесією з Unity — попросити закрити важке.
+  Перед запуском Unity перевіряти вільну RAM (`Win32_OperatingSystem.FreePhysicalMemory`): 2026-12-10 було 1 ГБ з 15.7,
+  з них ~2 ГБ — 42 процеси node, хвости старих сесій (сервери перегляду, Playwright, MCP). Чужі node самому не вбивати.
 - Не слати `manage_editor play` (і інші команди), поки `execute_menu_item` генерації ще йде після тайм-ауту — стають
   у чергу й теж падають тайм-аутом. Спершу дочекатись нового часу в `report.txt`.
 - `refresh_unity compile=request` може повернутись ДО перекомпіляції — меню запускає старий код (у звіті старий порядок
